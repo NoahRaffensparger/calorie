@@ -9,12 +9,13 @@ export const metadata: Metadata = { title: "Goals" };
 
 export default function SettingsPage() {
     return (
-        <div className="space-y-6">
+        <div className="space-y-5">
             <div>
-                <h1 className="text-lg font-semibold">Daily goals</h1>
-                <p className="text-sm text-muted">Set targets that suit you. Your dashboard tracks progress against them.</p>
+                <p className="eyebrow">Your daily targets</p>
+                <h1 className="font-display text-4xl italic leading-tight">Goals</h1>
+                <p className="mt-1 text-sm text-muted">Set what feels right for you. Your day tracks against these.</p>
             </div>
-            <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+            <Suspense fallback={<div className="card h-72 animate-pulse" />}>
                 <Settings />
             </Suspense>
         </div>
@@ -28,9 +29,12 @@ async function Settings() {
     return (
         <>
             <GoalsForm goals={goals} />
-            <form action={signOut} className="card flex items-center justify-between">
-                <span className="truncate text-sm text-muted">{user.email}</span>
-                <button type="submit" className="btn-ghost">
+            <form action={signOut} className="card flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="eyebrow">Signed in as</p>
+                    <p className="truncate text-sm">{user.email}</p>
+                </div>
+                <button type="submit" className="btn-ghost shrink-0 px-5 py-2.5 text-sm">
                     Sign out
                 </button>
             </form>

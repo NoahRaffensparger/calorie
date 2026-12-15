@@ -8,28 +8,37 @@ type Props = {
     color: string; // a Tailwind bg-* class
 };
 
-/** A labelled bar showing progress toward a daily goal. */
+/** A slim labelled bar showing progress toward a daily goal. */
 export function Progress({ label, value, goal, unit = "g", color }: Props) {
     const pct = goal > 0 ? Math.min(100, (value / goal) * 100) : 0;
     const over = goal > 0 && value > goal;
 
     return (
         <div>
-            <div className="flex items-baseline justify-between text-sm">
-                <span className="font-medium">{label}</span>
-                <span className={over ? "text-danger" : "text-muted"}>
-                    {round(value)} / {goal} {unit}
-                </span>
+            <div className="flex items-center gap-1.5">
+                <span className={`size-2 rounded-full ${color}`} aria-hidden />
+                <span className="eyebrow">{label}</span>
             </div>
+            <p className="mt-1 text-sm tabular-nums">
+                <span className={`font-semibold ${over ? "text-danger" : ""}`}>{round(value)}</span>
+                <span className="text-muted">
+                    {" "}
+                    / {goal}
+                    {unit}
+                </span>
+            </p>
             <div
-                className="mt-1.5 h-2 overflow-hidden rounded-full bg-line"
+                className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-accent-soft"
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
                 aria-valuemax={goal}
                 aria-valuenow={round(value)}
             >
-                <div className={`h-full rounded-full ${over ? "bg-danger" : color}`} style={{ width: `${pct}%` }} />
+                <div
+                    className={`h-full rounded-full transition-[width] duration-700 ease-out ${over ? "bg-danger" : color}`}
+                    style={{ width: `${pct}%` }}
+                />
             </div>
         </div>
     );

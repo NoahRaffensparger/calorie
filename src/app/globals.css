@@ -1,33 +1,39 @@
 @import "tailwindcss";
 
-/* Design tokens. Dark mode follows the system setting. */
+/* Blush & rose palette. Dark mode (deep plum) follows the system setting. */
 :root {
-    --background: #f6f7f5;
-    --surface: #ffffff;
-    --foreground: #1b1f1c;
-    --muted: #6b726d;
-    --line: #e3e6e2;
-    --accent: #2f7d55;
+    --background: #fbf5f3;
+    --surface: #fffcfb;
+    --foreground: #3b2830;
+    --muted: #9c8189;
+    --line: #f1e1e1;
+    --accent: #d0668a;
+    --accent-strong: #b84c72;
+    --accent-soft: #fbe4ea;
     --accent-ink: #ffffff;
-    --danger: #b4412f;
-    --protein: #3f6fd8;
-    --carbs: #d99a2b;
-    --fat: #c4557a;
+    --danger: #c2413f;
+    --protein: #a68bd8;
+    --carbs: #eda873;
+    --fat: #e889a6;
+    --glow: 208 102 138;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --background: #111412;
-        --surface: #1a1e1b;
-        --foreground: #e9ece9;
-        --muted: #9aa29c;
-        --line: #2b302c;
-        --accent: #5bbd89;
-        --accent-ink: #0d1a12;
-        --danger: #ec7b67;
-        --protein: #7ea3f2;
-        --carbs: #f0bd5b;
-        --fat: #e98aac;
+        --background: #1a1116;
+        --surface: #24181e;
+        --foreground: #f8e9ee;
+        --muted: #b398a2;
+        --line: #3a2830;
+        --accent: #f094b1;
+        --accent-strong: #f5a9c1;
+        --accent-soft: #3d2430;
+        --accent-ink: #2a1219;
+        --danger: #f07f7a;
+        --protein: #bea7ef;
+        --carbs: #f5bd8f;
+        --fat: #f39fba;
+        --glow: 240 148 177;
     }
 }
 
@@ -38,6 +44,8 @@
     --color-muted: var(--muted);
     --color-line: var(--line);
     --color-accent: var(--accent);
+    --color-accent-strong: var(--accent-strong);
+    --color-accent-soft: var(--accent-soft);
     --color-accent-ink: var(--accent-ink);
     --color-danger: var(--danger);
     --color-protein: var(--protein);
@@ -45,32 +53,79 @@
     --color-fat: var(--fat);
     --font-sans: var(--font-geist-sans);
     --font-mono: var(--font-geist-mono);
+    --font-display: var(--font-display-serif);
+
+    --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-scan: scan 2.2s ease-in-out infinite;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+    @keyframes scan {
+        0%,
+        100% {
+            transform: translateY(-2.5rem);
+        }
+        50% {
+            transform: translateY(2.5rem);
+        }
+    }
 }
 
 body {
-    background: var(--background);
+    background:
+        radial-gradient(60rem 30rem at 85% -10%, rgb(var(--glow) / 0.14), transparent 70%),
+        radial-gradient(40rem 24rem at -10% 10%, color-mix(in oklab, var(--protein) 14%, transparent), transparent 70%),
+        var(--background);
+    background-attachment: fixed;
     color: var(--foreground);
 }
 
-/* shared building blocks */
+::selection {
+    background: var(--accent-soft);
+}
+
+/* ---------------------------------------------------------------- building blocks */
+
 @utility card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 1rem;
-    padding: 1rem;
+    border-radius: 1.75rem;
+    padding: 1.25rem;
+    box-shadow:
+        0 1px 2px rgb(59 40 48 / 0.03),
+        0 12px 32px -16px rgb(var(--glow) / 0.22);
+}
+
+@utility eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
 }
 
 @utility field {
     width: 100%;
-    background: var(--surface);
+    background: var(--background);
     border: 1px solid var(--line);
-    border-radius: 0.625rem;
-    padding: 0.625rem 0.75rem;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
     font-size: 1rem; /* 16px keeps iOS from zooming into inputs */
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
 
+    &::placeholder {
+        color: var(--muted);
+    }
     &:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgb(var(--glow) / 0.15);
     }
 }
 
@@ -79,16 +134,28 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
     color: var(--accent-ink);
-    border-radius: 0.625rem;
-    padding: 0.625rem 1rem;
+    border-radius: 9999px;
+    padding: 0.8rem 1.4rem;
     font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 24px -10px rgb(var(--glow) / 0.7);
     cursor: pointer;
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
 
+    &:hover {
+        box-shadow: 0 14px 28px -10px rgb(var(--glow) / 0.85);
+    }
+    &:active {
+        transform: scale(0.98);
+    }
     &:disabled {
         opacity: 0.6;
         cursor: default;
+        transform: none;
     }
 }
 
@@ -97,17 +164,46 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 0.625rem;
-    padding: 0.625rem 1rem;
+    border-radius: 9999px;
+    padding: 0.8rem 1.4rem;
     font-weight: 500;
     cursor: pointer;
+    transition:
+        border-color 0.15s,
+        color 0.15s;
+
+    &:hover {
+        border-color: var(--accent);
+        color: var(--accent-strong);
+    }
+}
+
+@utility icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--foreground);
+    transition:
+        border-color 0.15s,
+        color 0.15s;
+
+    &:hover {
+        border-color: var(--accent);
+        color: var(--accent-strong);
+    }
 }
 
 /* FatSecret's attribution snippet must stay unmodified, so it's styled from outside */
 .attribution a {
     color: var(--muted);
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,5 +212,6 @@ body {
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }

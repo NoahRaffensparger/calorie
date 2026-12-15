@@ -50,6 +50,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    // skip static files and image optimization
-    matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+    // skip static files, image optimization, and the public metadata files (icons, manifest, robots)
+    matcher: [
+        "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    ],
 };

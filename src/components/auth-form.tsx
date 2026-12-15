@@ -14,44 +14,53 @@ export function AuthForm() {
     const pending = signingUp ? upPending : inPending;
 
     return (
-        <form action={signingUp ? upAction : inAction} className="card space-y-4">
-            <label className="block text-sm">
-                <span className="mb-1 block text-muted">Email</span>
-                <input name="email" type="email" className="field" autoComplete="email" required />
+        <form action={signingUp ? upAction : inAction} className="card space-y-5 p-6">
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-background p-1 text-sm" role="tablist">
+                {(["in", "up"] as const).map((m) => (
+                    <button
+                        key={m}
+                        type="button"
+                        role="tab"
+                        aria-selected={mode === m}
+                        onClick={() => setMode(m)}
+                        className="rounded-full py-2 text-muted transition-colors aria-selected:bg-surface aria-selected:font-semibold aria-selected:text-accent-strong aria-selected:shadow-sm"
+                    >
+                        {m === "in" ? "Sign in" : "Create account"}
+                    </button>
+                ))}
+            </div>
+
+            <label className="block">
+                <span className="eyebrow mb-2 block">Email</span>
+                <input name="email" type="email" className="field" autoComplete="email" placeholder="you@example.com" required />
             </label>
-            <label className="block text-sm">
-                <span className="mb-1 block text-muted">Password</span>
+            <label className="block">
+                <span className="eyebrow mb-2 block">Password</span>
                 <input
                     name="password"
                     type="password"
                     className="field"
                     autoComplete={signingUp ? "new-password" : "current-password"}
                     minLength={signingUp ? 8 : undefined}
+                    placeholder={signingUp ? "At least 8 characters" : "••••••••"}
                     required
                 />
             </label>
 
             {state.error && (
-                <p className="text-sm text-danger" role="alert">
+                <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-danger" role="alert">
                     {state.error}
                 </p>
             )}
             {state.message && (
-                <p className="text-sm text-accent" role="status">
+                <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-strong" role="status">
                     {state.message}
                 </p>
             )}
 
             <button type="submit" className="btn-primary w-full" disabled={pending}>
-                {pending ? "One moment…" : signingUp ? "Create account" : "Sign in"}
+                {pending ? "One moment…" : signingUp ? "Create my account" : "Sign in"}
             </button>
-
-            <p className="text-center text-sm text-muted">
-                {signingUp ? "Already have an account?" : "New here?"}{" "}
-                <button type="button" className="text-accent underline" onClick={() => setMode(signingUp ? "in" : "up")}>
-                    {signingUp ? "Sign in" : "Create an account"}
-                </button>
-            </p>
         </form>
     );
 }

@@ -59,22 +59,30 @@ Then open `https://<your-computer's-LAN-IP>:3000` on the phone and accept the ce
 - The footer states that the app isn't medical or nutrition advice.
 - Don't store FatSecret content (names, nutrients) in the database. Store IDs only.
 
-## Deploying (Railway)
+## Deploying (VPS, the cheapest reliable option)
 
-FatSecret only accepts requests from allowlisted IPs, so the server needs a fixed outbound IP. Railway provides one.
+FatSecret only accepts requests from allowlisted IPs. A small VPS comes with a permanent IP, so it covers this for a few dollars a month.
 
-1. **Push the code to GitHub.** Railway deploys from a branch. This repo's work is on `master`.
-2. **Create the service.** At [railway.com](https://railway.com): **New Project → Deploy from GitHub repo**, then pick the repo and the `master` branch. Railway detects Next.js and runs `npm run build` and `npm start`.
-3. **Add the environment variables** under **Variables**. These are the same five as `.env.local`:
-   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `FATSECRET_CLIENT_ID`, `FATSECRET_CLIENT_SECRET`, `FATSECRET_SCOPE`.
-   The `NEXT_PUBLIC_` values are baked in at build time, so redeploy after changing them.
-4. **Get a public address.** Under **Settings → Networking**, click **Generate Domain**. You get something like `calorie-tracker-production.up.railway.app`.
-5. **Turn on the static outbound IP.** Under **Settings → Networking**, enable **Static Outbound IPs**. This may need a paid plan. Copy the IP and add it to your FatSecret key's IP allowlist (keep your home IP there too, for local development).
-6. **Point Supabase at the live site.** Under **Authentication → URL Configuration**:
-   - set **Site URL** to `https://<your-railway-domain>`;
-   - add `https://<your-railway-domain>/auth/confirm` to **Redirect URLs**, keeping the localhost entries for development.
-7. **Set up real email.** Supabase's built-in email sends only a few messages an hour and is meant for testing. Under **Authentication → Emails → SMTP Settings**, connect a provider such as Resend or Postmark so sign-up confirmations arrive reliably.
-8. **Check it on your phone.** Open the Railway URL, sign up, log a food, then use **Share → Add to Home Screen** to install it like an app. HTTPS is automatic, so the barcode camera works.
+1. **Create a server.** Use Ubuntu 24.04 with at least 1 GB RAM, from DigitalOcean, Hetzner, Vultr or similar. Add your SSH key when creating it.
+2. **Run the setup script** as root on the server:
+   ```bash
+   ssh root@<server-ip>
+   curl -fsSL https://raw.githubusercontent.com/NoahRaffensparger/calorie/master/deploy/setup.sh | bash
+   ```
+   It asks for your five keys and a domain. Press Enter to use the free `<ip>.sslip.io` address. It then installs Node, Caddy (automatic HTTPS) and a firewall, builds the app, and runs it as a service that restarts on its own.
+3. **Allowlist the server's IP.** Add the IP the script prints to your FatSecret key's allowlist.
+4. **Point Supabase at the live site.** Under **Authentication → URL Configuration**:
+   - set **Site URL** to `https://<your-domain>`;
+   - add `https://<your-domain>/auth/confirm` to **Redirect URLs**.
+5. **Set up real email.** Supabase's built-in email sends only a few messages an hour. Under **Authentication → Emails → SMTP Settings**, connect Resend or Postmark.
+6. **Deploy updates.** After pushing to `master`, run:
+   ```bash
+   ssh root@<server-ip> "bash /srv/calorie/deploy/update.sh"
+   ```
+
+Logs: `journalctl -u calorie -f`. Keys live in `/srv/calorie/.env.local`. If you change a `NEXT_PUBLIC_` value there, run the update script so the app rebuilds.
+
+Railway also works with no server to manage, but its static outbound IPs need the $20/month Pro plan.
 
 ### Outside the US
 

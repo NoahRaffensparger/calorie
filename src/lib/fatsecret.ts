@@ -19,7 +19,8 @@ const SCOPE = process.env.FATSECRET_SCOPE ?? "basic";
 
 export const barcodeEnabled = SCOPE.split(/\s+/).includes("barcode");
 
-/** A FatSecret error, e.g. code 211 "No food item detected" or 14 "Missing scope". */
+/** A FatSecret error, e.g. code 211 "No food item detected" or 14 "Missing scope".
+ *  Code -1 is ours: the app's own daily call budget is used up. */
 export class FatSecretError extends Error {
     constructor(public code: number, message: string) {
         super(message);
@@ -54,9 +55,25 @@ async function getToken(): Promise<string> {
     return token.value;
 }
 
+// ---------------------------------------------------------------- daily budget
+// FatSecret's terms (1.4) cap the app at 5,000 calls a day. Only real calls count;
+// cached results don't reach here. Kept in memory, which is accurate because the
+// app runs as one server process. Stops a little early to leave a safety margin.
+
+const DAILY_BUDGET = Number(process.env.FATSECRET_DAILY_BUDGET ?? 4800);
+const usage = { day: "", calls: 0 };
+
+function spendCall() {
+    const today = new Date().toISOString().slice(0, 10); // UTC day
+    if (usage.day !== today) Object.assign(usage, { day: today, calls: 0 });
+    if (usage.calls >= DAILY_BUDGET) throw new FatSecretError(-1, "Daily FatSecret call budget reached");
+    usage.calls++;
+}
+
 // ---------------------------------------------------------------- request
 
 async function call<T>(method: string, params: Record<string, string>): Promise<T> {
+    spendCall();
     const res = await fetch(API_URL, {
         method: "POST",
         headers: {

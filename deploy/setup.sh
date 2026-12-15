@@ -13,7 +13,10 @@ APP_DIR="/srv/calorie"
 APP_USER="calorie"
 
 [ "$(id -u)" -eq 0 ] || { echo "Run this as root (sudo bash setup.sh)."; exit 1; }
-exec < /dev/tty # allow prompts even when piped from curl
+# Everything runs inside main(), so bash reads the whole file before starting.
+# (When piped from curl, bash would otherwise keep reading the script from stdin.)
+main() {
+exec < /dev/tty # prompts read from the keyboard, even when piped from curl
 
 # ---------------------------------------------------------------- address
 IP=$(curl -4 -fsS https://api.ipify.org)
@@ -121,3 +124,6 @@ Next steps:
 
 Logs:  journalctl -u calorie -f
 DONE
+}
+
+main "$@"

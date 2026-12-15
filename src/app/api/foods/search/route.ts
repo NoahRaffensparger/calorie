@@ -1,11 +1,14 @@
 import type { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth";
 import { searchFoods } from "@/lib/fatsecret";
-import { apiError, json, unauthorized } from "@/lib/api";
+import { apiError, json, tooManyRequests, unauthorized } from "@/lib/api";
+import { allow } from "@/lib/rate-limit";
 
 // GET /api/foods/search?q=greek+yogurt&page=0
 export async function GET(request: NextRequest) {
-    if (!(await getUser())) return unauthorized();
+    const user = await getUser();
+    if (!user) return unauthorized();
+    if (!allow(user.id, "search")) return tooManyRequests();
 
     const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
     const page = Number(request.nextUrl.searchParams.get("page") ?? 0);

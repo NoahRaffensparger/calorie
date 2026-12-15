@@ -58,8 +58,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <footer className="mx-auto w-full max-w-xl px-5 pb-32 pt-6 text-center text-xs leading-relaxed text-muted sm:pb-10">
                     <div className="attribution" dangerouslySetInnerHTML={{ __html: FATSECRET_ATTRIBUTION }} />
                     <p className="mx-auto mt-2 max-w-sm">
-                        For tracking only. This app doesn&apos;t give diet, nutrition or medical advice and isn&apos;t a
-                        substitute for a healthcare professional.
+                        For tracking only. This app doesn&apos;t provide diet, nutrition or health advice, and nothing
+                        in it should be interpreted as a substitute for medical physician consultation, evaluation or
+                        treatment.
+                    </p>
+                    <p className="mt-2 space-x-3">
+                        <Link href="/terms" className="underline underline-offset-2">
+                            Terms
+                        </Link>
+                        <Link href="/privacy" className="underline underline-offset-2">
+                            Privacy
+                        </Link>
+                        <a
+                            href="https://platform.fatsecret.com/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-2"
+                        >
+                            fatsecret API Terms
+                        </a>
                     </p>
                 </footer>
             </body>

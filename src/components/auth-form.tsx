@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { signIn, signUp, type FormState } from "@/app/actions";
 
 /** Sign in, or switch to creating an account. */
@@ -61,6 +62,20 @@ export function AuthForm() {
             <button type="submit" className="btn-primary w-full" disabled={pending}>
                 {pending ? "One moment…" : signingUp ? "Create my account" : "Sign in"}
             </button>
+
+            {signingUp && (
+                <p className="text-center text-xs leading-relaxed text-muted">
+                    By creating an account you agree to the{" "}
+                    <Link href="/terms" className="underline underline-offset-2">
+                        Terms of Use
+                    </Link>{" "}
+                    (including the fatsecret Platform API Terms) and{" "}
+                    <Link href="/privacy" className="underline underline-offset-2">
+                        Privacy Policy
+                    </Link>
+                    .
+                </p>
+            )}
         </form>
     );
 }

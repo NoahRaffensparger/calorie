@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 
 // Runs before every page: refreshes the Supabase session cookie and sends
 // logged-out visitors to /login. Server code still checks auth itself (src/lib/auth.ts).
-const PUBLIC_PATHS = ["/login", "/auth"];
+const PUBLIC_PATHS = ["/login", "/auth", "/terms", "/privacy"];
 
 export async function proxy(request: NextRequest) {
     let response = NextResponse.next({ request });

@@ -134,6 +134,11 @@ export function FoodPicker({ food, date, meal, onCancel }: Props) {
                 </div>
             </fieldset>
 
+            <p className="text-xs text-muted">
+                Nutrition info from fatsecret can differ from your package. Check the label for the most accurate
+                numbers.
+            </p>
+
             {state.error && (
                 <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-danger" role="alert">
                     {state.error}

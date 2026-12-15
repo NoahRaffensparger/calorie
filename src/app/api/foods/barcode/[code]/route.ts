@@ -2,11 +2,14 @@ import type { NextRequest } from "next/server";
 import { getUser } from "@/lib/auth";
 import { barcodeEnabled, findFoodByBarcode } from "@/lib/fatsecret";
 import { toGtin13 } from "@/lib/barcode";
-import { apiError, json, unauthorized } from "@/lib/api";
+import { apiError, json, tooManyRequests, unauthorized } from "@/lib/api";
+import { allow } from "@/lib/rate-limit";
 
 // GET /api/foods/barcode/049000028911?format=UPC_A → the product's food, or 404
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/foods/barcode/[code]">) {
-    if (!(await getUser())) return unauthorized();
+    const user = await getUser();
+    if (!user) return unauthorized();
+    if (!allow(user.id, "barcode")) return tooManyRequests();
 
     if (!barcodeEnabled) {
         return json(

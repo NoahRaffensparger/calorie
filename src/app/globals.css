@@ -1,26 +1,120 @@
 @import "tailwindcss";
 
+/* Design tokens. Dark mode follows the system setting. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --background: #f6f7f5;
+    --surface: #ffffff;
+    --foreground: #1b1f1c;
+    --muted: #6b726d;
+    --line: #e3e6e2;
+    --accent: #2f7d55;
+    --accent-ink: #ffffff;
+    --danger: #b4412f;
+    --protein: #3f6fd8;
+    --carbs: #d99a2b;
+    --fat: #c4557a;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+    :root {
+        --background: #111412;
+        --surface: #1a1e1b;
+        --foreground: #e9ece9;
+        --muted: #9aa29c;
+        --line: #2b302c;
+        --accent: #5bbd89;
+        --accent-ink: #0d1a12;
+        --danger: #ec7b67;
+        --protein: #7ea3f2;
+        --carbs: #f0bd5b;
+        --fat: #e98aac;
+    }
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-danger: var(--danger);
+    --color-protein: var(--protein);
+    --color-carbs: var(--carbs);
+    --color-fat: var(--fat);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+}
+
+/* shared building blocks */
+@utility card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 1rem;
+}
+
+@utility field {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 1rem; /* 16px keeps iOS from zooming into inputs */
+
+    &:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+    }
+}
+
+@utility btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 0.625rem;
+    padding: 0.625rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+}
+
+@utility btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    padding: 0.625rem 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* FatSecret's attribution snippet must stay unmodified, so it's styled from outside */
+.attribution a {
+    color: var(--muted);
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }
